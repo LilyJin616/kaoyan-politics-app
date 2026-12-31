@@ -1,4 +1,4 @@
-const CACHE_NAME = "kaoyan-politics-mindmap-v1";
+const CACHE_NAME = "kaoyan-politics-mindmap-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +9,9 @@ const ASSETS = [
   "./js/mindmap.js",
   "./js/app.js",
   "./data/politics_chapters.json",
-  "./assets/icon.svg"
+  "./assets/icon.svg",
+  "./assets/apple-touch-icon.png",
+  "./assets/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
