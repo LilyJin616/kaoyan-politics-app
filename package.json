@@ -1,0 +1,21 @@
+{
+  "name": "kaoyan-politics-app",
+  "version": "1.0.0",
+  "description": "研政脉络 - 考研政治五大科目26章必背考点、重点选择/问答题标注、知识点脉络图与艾宾浩斯记忆曲线打卡 App",
+  "private": true,
+  "scripts": {
+    "preview": "python scripts/preview_server.py",
+    "build:data": "python scripts/build_politics_data.py",
+    "cap:add:android": "npx cap add android",
+    "cap:add:ios": "npx cap add ios",
+    "cap:sync": "npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  }
+}

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#C81E1E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="研政脉络" />
+  <title>研政脉络 · 考研政治必背考点与知识脉络图 App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <span class="brand-badge">政</span>
+        <div>
+          <h1 class="top-title">研政脉络</h1>
+          <p class="top-subtitle">26章必背考点 · 脉络图梳理 · 艾宾浩斯打卡</p>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <div class="streak-pill" title="连续打卡天数">
+          <span>🔥</span><span id="streakCount">0</span>天
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" aria-label="切换深色模式">🌙</button>
+      </div>
+    </header>
+
+    <!-- 加载骨架 -->
+    <div id="loadingView" class="loading-overlay">
+      <div class="spinner"></div>
+      <p class="loading-text">正在加载考研政治五大科目 26 章必背考点...</p>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- Tab 1: 今日背诵打卡 -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="hero-date" id="homeDateLabel">今日艾宾浩斯打卡计划</span>
+              <h2 class="hero-headline" id="homeHeadline">每天 1 章 · 背完梳脉络</h2>
+            </div>
+            <span class="checkin-badge" id="homeCheckinBadge">未打卡</span>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hm-box">
+              <div class="hm-num" id="homeNewQuota">1</div>
+              <div class="hm-lbl">今日新学章节</div>
+            </div>
+            <div class="hm-div"></div>
+            <div class="hm-box">
+              <div class="hm-num" id="homeDueCount">0</div>
+              <div class="hm-lbl">曲线待复习章</div>
+            </div>
+            <div class="hm-div"></div>
+            <div class="hm-box">
+              <div class="hm-num" id="homeUnlockedMaps">0</div>
+              <div class="hm-lbl">已绘脉络图</div>
+            </div>
+          </div>
+
+          <div class="hero-curve-tags">
+            <span>艾宾浩斯标准节点：</span>
+            <span class="curve-chip">1天</span>
+            <span class="curve-chip">2天</span>
+            <span class="curve-chip">4天</span>
+            <span class="curve-chip">7天</span>
+            <span class="curve-chip">15天</span>
+            <span class="curve-chip">30天</span>
+          </div>
+        </div>
+
+        <!-- 今日新学章节主任务卡 -->
+        <div class="section-label">
+          <span>📖 今日新学章节（1章/天）</span>
+          <span class="section-hint" id="homeNewHint">背诵→梳脉络→生成图</span>
+        </div>
+        <div id="todayNewChapterContainer"></div>
+
+        <!-- 今日记忆曲线到期复习 -->
+        <div class="section-label">
+          <span>🔁 今日记忆曲线复习</span>
+          <span class="section-hint" id="homeDueHint">按艾宾浩斯到期排期</span>
+        </div>
+        <div id="todayDueReviewsContainer"></div>
+
+        <!-- 未来 7 天艾宾浩斯复习曲线 -->
+        <div class="card">
+          <div class="card-head">
+            <h3>未来 7 天记忆曲线复习安排</h3>
+            <span class="card-hint">单位：章节数</span>
+          </div>
+          <div class="forecast-chart" id="forecastChart"></div>
+        </div>
+
+        <!-- 五大科目推进总览 -->
+        <div class="card">
+          <div class="card-head">
+            <h3>五大科目必背通关进度</h3>
+            <span class="card-hint" id="overallProgressText">0 / 26 章</span>
+          </div>
+          <div class="subject-bars" id="subjectBars"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 知识脉络图库 -->
+      <section id="tab-maps" class="tab-panel">
+        <div class="sticky-bar">
+          <div class="filter-scroll" id="mapSubjectFilters">
+            <button class="filter-pill active" data-subject="all">全部 26 章</button>
+            <button class="filter-pill" data-subject="mayuan">马原(6)</button>
+            <button class="filter-pill" data-subject="maozhongte">毛中特(5)</button>
+            <button class="filter-pill" data-subject="xishixiang">新思想(6)</button>
+            <button class="filter-pill" data-subject="shigang">史纲(5)</button>
+            <button class="filter-pill" data-subject="sixiu">思修法基(4)</button>
+          </div>
+          <div class="maps-subbar">
+            <span id="mapsCountHint">已解锁 0 / 26 张知识脉络图</span>
+            <span class="legend-mini"><i class="b-choice">🎯选择</i> <i class="b-essay">✍️问答</i></span>
+          </div>
+        </div>
+        <div class="maps-grid" id="mapsGrid"></div>
+      </section>
+
+      <!-- Tab 3: 选择/问答考点总库 -->
+      <section id="tab-bank" class="tab-panel">
+        <div class="sticky-bar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="search" id="bankSearchInput" placeholder="搜索考点、关键词、口诀（如 矛盾 / 新质生产力 / 遵义）" autocomplete="off" />
+            <button id="bankClearBtn" class="clear-btn hidden">✕</button>
+          </div>
+          <div class="filter-scroll" id="bankTypeFilters">
+            <button class="filter-pill active" data-type="all">全部考点(104)</button>
+            <button class="filter-pill" data-type="choice">🎯 重点选择题(92)</button>
+            <button class="filter-pill" data-type="essay">✍️ 重点问答题(56)</button>
+            <button class="filter-pill" data-type="both">🔥 选问双考(44)</button>
+            <button class="filter-pill" data-type="weak">🔴 薄弱重背</button>
+          </div>
+          <div class="maps-subbar">
+            <span id="bankResultCount">共 104 个高频必背考点</span>
+          </div>
+        </div>
+        <div class="bank-list" id="bankPointList"></div>
+      </section>
+
+      <!-- Tab 4: 曲线日历与设置 -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val red-text" id="statStreak">0</div>
+            <div class="stat-lbl">连续打卡(天)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val blue-text" id="statChaptersDone">0/26</div>
+            <div class="stat-lbl">已背章节</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val green-text" id="statPointsMastered">0</div>
+            <div class="stat-lbl">已背熟考点</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val amber-text" id="statRetention">--%</div>
+            <div class="stat-lbl">平均记忆留存</div>
+          </div>
+        </div>
+
+        <!-- 月度打卡日历 -->
+        <div class="card">
+          <div class="card-head">
+            <h3 id="calendarMonthTitle">本月背诵打卡日历</h3>
+            <div class="cal-nav">
+              <button class="icon-btn-sm" id="calPrevBtn">‹</button>
+              <button class="icon-btn-sm" id="calNextBtn">›</button>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          </div>
+          <div class="cal-grid" id="calendarGrid"></div>
+          <div class="cal-legend">
+            <span><i class="dot done"></i>已打卡</span>
+            <span><i class="dot today"></i>今天</span>
+            <span id="calTotalCheckins">累计打卡 0 天</span>
+          </div>
+        </div>
+
+        <!-- 计划与偏好设置 -->
+        <div class="card">
+          <div class="card-head">
+            <h3>背诵计划设置</h3>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">优先攻克科目</div>
+              <div class="setting-desc">决定「今日新学 1 章」的推荐顺序</div>
+            </div>
+            <select id="setSubjectOrder" class="setting-select">
+              <option value="all">按大纲全科顺序</option>
+              <option value="mayuan">优先：马原</option>
+              <option value="xishixiang">优先：新思想</option>
+              <option value="maozhongte">优先：毛中特</option>
+              <option value="shigang">优先：史纲</option>
+              <option value="sixiu">优先：思修法基</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">背诵默认遮挡关键词</div>
+              <div class="setting-desc">开启后 {{核心得分词}} 挖空显示，点击揭晓</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setDefaultHideBlanks" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 备份与重置 -->
+        <div class="card">
+          <div class="card-head">
+            <h3>进度备份与管理</h3>
+          </div>
+          <div class="backup-actions">
+            <button class="btn-secondary" id="exportDataBtn">📤 导出备份 JSON</button>
+            <button class="btn-secondary" id="importDataBtn">📥 导入恢复进度</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+          </div>
+          <button class="btn-danger-outline" id="resetProgressBtn">清空所有背诵与打卡记录</button>
+        </div>
+
+        <div class="app-footer-info">
+          <p>研政脉络 v1.0 · 考研政治五大科目 26 章 104 个高频必背考点</p>
+          <p>重点标注选择题 / 问答题考点 · 离线可用 · 支持 Android/iOS 打包</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">今日计划</span>
+      </button>
+      <button class="nav-item" data-tab="maps">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">脉络图库</span>
+      </button>
+      <button class="nav-item" data-tab="bank">
+        <span class="nav-icon">📑</span>
+        <span class="nav-label">选/问考点</span>
+      </button>
+      <button class="nav-item" data-tab="stats">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">曲线设置</span>
+      </button>
+    </nav>
+
+    <!-- ==================== 全屏章节学习与脉络梳理视图 ==================== -->
+    <div id="studyOverlay" class="study-overlay hidden" role="dialog" aria-modal="true">
+      <div class="study-topbar">
+        <button class="icon-btn" id="studyCloseBtn" aria-label="返回">✕</button>
+        <div class="study-top-center">
+          <div class="study-ch-title" id="studyChapterTitle">第1章 唯物论</div>
+          <div class="stepper" id="studyStepper">
+            <span class="step-dot active" data-step="recite">1.背诵考点</span>
+            <span class="step-sep">›</span>
+            <span class="step-dot" data-step="synthesis">2.梳理脉络</span>
+            <span class="step-sep">›</span>
+            <span class="step-dot" data-step="mindmap">3.知识脉络图</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="toggleBlanksBtn" title="切换挖空遮挡">🙈</button>
+      </div>
+
+      <!-- 阶段 1：逐点背诵 -->
+      <div id="stageRecite" class="study-stage">
+        <div class="recite-toolbar">
+          <div class="exam-filter-pills" id="reciteExamFilter">
+            <button class="rf-pill active" data-mode="all">本章全部</button>
+            <button class="rf-pill" data-mode="choice">🎯 重点选择</button>
+            <button class="rf-pill" data-mode="essay">✍️ 重点问答</button>
+          </div>
+          <span class="recite-progress-txt" id="reciteRatedCount">已自评 0/4</span>
+        </div>
+
+        <div class="chapter-summary-box" id="reciteSummaryBox"></div>
+        <div class="points-stack" id="recitePointsList"></div>
+
+        <div class="stage-footer">
+          <button class="btn-primary btn-lg" id="toSynthesisBtn">
+            背诵完毕 · 梳理本章知识脉络 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 阶段 2：章节脉络梳理 -->
+      <div id="stageSynthesis" class="study-stage hidden">
+        <div class="syn-intro-card">
+          <h3>🧩 章节脉络主动梳理</h3>
+          <p>合上书前先完成 2 道本章骨架逻辑题，串联零散考点，再自动生成你的专属知识脉络图！</p>
+        </div>
+
+        <div id="skeletonQuizList" class="syn-quiz-list"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>📝 本章脉络速记心得（选填）</h3>
+            <span class="card-hint">随脉络图永久保存</span>
+          </div>
+          <textarea id="chapterNoteInput" class="note-textarea" rows="3" placeholder="例如：唯物论记住“一性分唯物唯心，规律不可造”，大题结合材料落脚实践..."></textarea>
+        </div>
+
+        <div class="stage-footer dual-footer">
+          <button class="btn-secondary" id="backToReciteBtn">← 返回重背</button>
+          <button class="btn-primary" id="generateMindmapBtn">生成知识点脉络图 🗺️</button>
+        </div>
+      </div>
+
+      <!-- 阶段 3：可交互知识点脉络图 & 打卡结算 -->
+      <div id="stageMindmap" class="study-stage hidden">
+        <div class="mm-controls">
+          <div class="mm-mode-tabs">
+            <button class="mm-tab active" data-view="svg">🗺️ 思维脉络图</button>
+            <button class="mm-tab" data-view="outline">📋 逻辑提纲树</button>
+          </div>
+          <div class="mm-zoom-btns" id="mmZoomControls">
+            <button class="icon-btn-sm" id="mmZoomOutBtn" title="缩小">−</button>
+            <button class="icon-btn-sm" id="mmZoomResetBtn" title="重置缩放">1:1</button>
+            <button class="icon-btn-sm" id="mmZoomInBtn" title="放大">+</button>
+            <button class="icon-btn-sm" id="mmExportBtn" title="导出SVG脉络图">⬇</button>
+          </div>
+        </div>
+
+        <div class="mm-legend-bar">
+          <span><i class="b-choice">🎯选择</i> <i class="b-essay">✍️问答</i></span>
+          <span>
+            <i class="st-dot green"></i>已背熟
+            <i class="st-dot amber"></i>模糊
+            <i class="st-dot red"></i>薄弱
+          </span>
+        </div>
+
+        <!-- 横向可缩放 SVG 脉络图画布 -->
+        <div class="mm-canvas-wrap" id="mmSvgWrap">
+          <div class="mm-canvas-inner" id="mmSvgInner"></div>
+        </div>
+
+        <!-- 纵向逻辑提纲树视图 -->
+        <div class="mm-outline-wrap hidden" id="mmOutlineWrap"></div>
+
+        <!-- 用户本章心得展示 -->
+        <div class="card mm-note-display hidden" id="mmNoteDisplay"></div>
+
+        <!-- 底部打卡 / 艾宾浩斯复习评级操作区 -->
+        <div class="mm-checkin-panel" id="mmCheckinPanel"></div>
+      </div>
+    </div>
+
+    <!-- 考点详情抽屉（点击脉络图节点或考点库条目标出） -->
+    <div id="pointDetailModal" class="modal-backdrop sheet-backdrop hidden">
+      <div class="sheet-card">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div>
+            <div class="sheet-chapter-ref" id="pdChapterRef">马原 · 第1章</div>
+            <h2 class="sheet-title" id="pdTitle">考点标题</h2>
+            <div class="sheet-badges" id="pdBadges"></div>
+          </div>
+          <button class="icon-btn" id="pdCloseBtn" aria-label="关闭">✕</button>
+        </div>
+        <div id="pdBody" class="sheet-body"></div>
+      </div>
+    </div>
+
+    <!-- 打卡成功礼花弹窗 -->
+    <div id="completeModal" class="modal-backdrop hidden">
+      <div class="modal-card celeb-card">
+        <div class="celeb-icon">🏆</div>
+        <h2 id="celebTitle">今日章节打卡成功！</h2>
+        <p id="celebDesc" class="celeb-sub">知识脉络图已归档至图库，下次艾宾浩斯复习已自动排期。</p>
+        <div class="celeb-curve-box" id="celebNextBox"></div>
+        <button class="btn-primary btn-lg" id="celebConfirmBtn">返回查看今日计划</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="./js/memory_curve.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/mindmap.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

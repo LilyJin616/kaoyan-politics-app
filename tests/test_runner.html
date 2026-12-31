@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kaoyan Politics Curve &amp; Mindmap Tests</title>
+</head>
+<body>
+  <pre id="result">RUNNING</pre>
+  <script src="../www/js/memory_curve.js"></script>
+  <script src="../www/js/storage.js"></script>
+  <script src="../www/js/mindmap.js"></script>
+  <script>
+    (async function () {
+      const logs = [];
+      function assert(cond, msg) {
+        if (!cond) throw new Error("FAIL: " + msg);
+        logs.push("PASS: " + msg);
+      }
+
+      try {
+        // 1. Ebbinghaus curve intervals: 1 -> 2 -> 4 -> 7 -> 15 -> 30
+        let rec = MemoryCurve.completeFirstStudy(null, 1, "2026-12-31");
+        assert(rec.stage === 1 && rec.interval === 1 && rec.nextReviewDate === "2027-01-01" && rec.mindmapUnlocked, "First study -> stage 1 (+1d), mindmap unlocked");
+
+        rec = MemoryCurve.completeChapterReview(rec, "good", "2027-01-01");
+        assert(rec.stage === 2 && rec.interval === 2 && rec.nextReviewDate === "2027-01-03", "Review 1 good -> stage 2 (+2d)");
+
+        rec = MemoryCurve.completeChapterReview(rec, "good", "2027-01-03");
+        assert(rec.stage === 3 && rec.interval === 4 && rec.nextReviewDate === "2027-01-07", "Review 2 good -> stage 3 (+4d)");
+
+        rec = MemoryCurve.completeChapterReview(rec, "fuzzy", "2027-01-07");
+        assert(rec.stage === 3 && rec.interval === 4, "Review fuzzy holds stage 3 (+4d)");
+
+        rec = MemoryCurve.completeChapterReview(rec, "forgot", "2027-01-11");
+        assert(rec.stage === 1 && rec.interval === 1 && rec.nextReviewDate === "2027-01-12", "Review forgot resets to stage 1 (+1d)");
+
+        // 2. Daily plan & 7-day forecast with real 26-chapter dataset
+        const resp = await fetch("../www/data/politics_chapters.json");
+        const data = await resp.json();
+        assert(data.chapters.length === 26, "Loaded 26 chapters");
+
+        const progress = { 1: MemoryCurve.completeFirstStudy(null, 1, "2026-12-31") };
+        const planSameDay = MemoryCurve.buildDailyPlan(data.chapters, progress, { subjectOrder: "all" }, "2026-12-31");
+        assert(planSameDay.todayNewChapter === null && planSameDay.dueReviews.length === 0, "Same day after 1 chapter -> daily quota met");
+
+        const planNextDay = MemoryCurve.buildDailyPlan(data.chapters, progress, { subjectOrder: "all" }, "2027-01-01");
+        assert(planNextDay.todayNewChapter.id === 2 && planNextDay.dueReviews.length === 1 && planNextDay.dueReviews[0].chapter.id === 1, "Next day -> Ch2 new + Ch1 Ebbinghaus due review");
+
+        const fc = MemoryCurve.forecastNext7Days(data.chapters, progress, "2026-12-31");
+        assert(fc.length === 7 && fc[1].count === 1, "7-day forecast shows Ch1 due tomorrow");
+
+        // 3. SVG Mindmap rendering for all 26 chapters
+        for (const ch of data.chapters) {
+          const out = MindmapEngine.renderMindmapSVG(ch, { [ch.points[0].id]: "mastered" }, false);
+          assert(out.svg.startsWith("<svg") && out.svg.includes(ch.mindmap.root), "SVG valid for ch" + ch.id);
+          if (!out.svg.includes("🎯选择") && !out.svg.includes("✍️问答")) {
+            throw new Error("Missing choice/essay node badge in ch" + ch.id);
+          }
+        }
+        logs.push("PASS: All 26 chapter SVG mindmaps rendered with choice/essay badges");
+
+        // 4. Streak calculation
+        const streak = PoliticsStore.calculateStreak({ "2026-12-30": { completed: true }, "2026-12-31": { completed: true } }, "2026-12-31");
+        assert(streak === 2, "2-day streak verified");
+
+        document.getElementById("result").textContent = "ALL_POLITICS_TESTS_PASSED\n" + logs.join("\n");
+      } catch (e) {
+        document.getElementById("result").textContent = "TEST_FAILED\n" + e.stack;
+      }
+    })();
+  </script>
+</body>
+</html>
